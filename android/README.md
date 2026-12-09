@@ -21,7 +21,7 @@ Native Android app built with Kotlin and Jetpack Compose. The app is Persian-fir
 - Android SDK Platform 37.2 (compile SDK); minimum supported Android version is API 24.
 - Gradle 9.6.0 (included through the Gradle Wrapper).
 - Android Gradle Plugin 9.5.3.
-- Kotlin 2.5.0 / Compose Compiler plugin 2.5.0.
+- Kotlin 2.4.10 / Compose Compiler plugin 2.4.10.
 - Jetpack Compose BOM 2026.12.00.
 
 ## Local configuration
