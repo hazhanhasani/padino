@@ -11,7 +11,13 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven(url = "https://maven.tapsell.ir")
+        maven {
+            url = uri("https://maven.tapsell.ir")
+            content {
+                includeGroup("ir.tapsell")
+                includeGroup("ir.tapsell.mediation.adapter")
+            }
+        }
     }
 }
 
