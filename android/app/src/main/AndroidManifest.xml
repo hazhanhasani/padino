@@ -4,7 +4,6 @@
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
     <application
-        android:name=".PadinoApplication"
         android:allowBackup="false"
         android:icon="@drawable/ic_padino"
         android:label="@string/app_name"
