@@ -48,7 +48,7 @@ The Backend must independently calculate the request body SHA-256 and HMAC-SHA25
 
 ## Public URL
 
-The initial Worker is deployed on the account's `workers.dev` subdomain. The URL is recorded in the project deployment notes after Cloudflare confirms the deployment.
+The Worker has been deployed to the account's `workers.dev` subdomain.\n\n- Base URL: https://padino-api.hazhanhasani4268.workers.dev\n- Health check: https://padino-api.hazhanhasani4268.workers.dev/health\n- Worker script: `padino-api`\n- Current state: edge health endpoint is active; API proxy waits for the Backend origin and shared secret.
 
 ## Security notes
 
