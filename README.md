@@ -42,3 +42,11 @@ Worker اولیه با نام `padino-api` در مسیر `cloudflare/worker/src/
 3. پیاده‌سازی Backend، احراز هویت و دفتر کل
 4. تطبیق درآمد واقعی ناشر با پاداش‌ها
 5. پرداخت آزمایشی و پایلوت محدود
+
+
+## Cloudflare deployment
+
+- Worker: `padino-api`
+- Public health endpoint: https://padino-api.hazhanhasani4268.workers.dev/health
+- Deployment status: deployed; health route available.
+- API proxy routes remain intentionally disabled until the Backend HTTPS origin and shared HMAC secret are configured.
