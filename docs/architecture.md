@@ -86,5 +86,6 @@
 - API: Retrofit + OkHttp; token injection is centralized.
 - Local credential: Android Keystore AES-GCM encrypted token store.
 - Tapsell Mediation SDK is isolated behind Backend-controlled ad-zone configuration.
+- SDK initialization is deferred until the signed-in user is age-eligible (13+; verified guardian for minors) and has saved an explicit privacy choice; under-13 profiles never initialize the ad SDK.
 - UI callback telemetry cannot create wallet credit.
 - The client uses integer Rial for requests and Toman only for presentation.
