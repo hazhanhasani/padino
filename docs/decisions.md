@@ -34,3 +34,5 @@
 - Rejection releases the reserved amount.
 - Finance marks a request Paid only after the actual bank transfer and records the bank reference.
 - No automatic bank API is enabled in v1.
+
+Implementation note: the current backend slice is under review in PR #2; mobile UI and the React admin console are subsequent phases.
