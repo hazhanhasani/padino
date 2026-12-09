@@ -2,20 +2,22 @@
 
 پادینو یک پلتفرم اندرویدی درآمدزایی از تبلیغات جایزه‌ای و مأموریت‌های روزانه است. بازار نسخه اول ایران و مدل برداشت، بررسی و تأیید دستی درخواست‌های بانکی است.
 
-## وضعیت فعلی
+## وضعیت توسعه
 
-- Cloudflare Worker با نام padino-api مستقر شده است.
-- اسکلت Django REST Backend، مدل‌های مالی، دفتر کل، جریان OTP، مأموریت‌ها، جلسات تبلیغ و گردش برداشت در شاخه پیاده‌سازی ایجاد شده است.
-- این پیاده‌سازی هنوز به سرویس پیامک تولیدی، ارائه‌دهنده احراز هویت، شبکه تبلیغاتی تأییدشده و بانک متصل نشده است.
-- پاداش قابل برداشت از Callback سمت کلاینت ایجاد نمی‌شود. تأیید مستقل شبکه تبلیغاتی یا تطبیق مستند الزامی است.
+- Backend مبتنی بر Django REST Framework در شاخه اصلی قرار دارد.
+- Cloudflare Worker با نام `padino-api` مستقر است؛ اتصال Proxy به Backend تا زمان Deploy شدن Backend Production عمداً غیرفعال است.
+- اپلیکیشن Android بومی با Kotlin و Jetpack Compose در شاخه `feature/android-app-v1` در حال پیاده‌سازی است.
+- اپ Android شامل ورود OTP، صفحه اصلی، تبلیغات، مأموریت‌ها، کیف پول، برداشت، پروفایل و اتصال API است.
+- SDK رسمی Tapsell Mediation در پروژه Android اضافه شده؛ فعال‌سازی واقعی آن به App ID و Zone ID معتبر حساب ناشر نیاز دارد.
+- سرویس پیامک تولیدی، KYC واقعی، تأیید مالکیت شبا و پرداخت بانکی هنوز به ارائه‌دهندگان عملیاتی متصل نشده‌اند.
 
 ## ساختار مخزن
 
-- android/: اپلیکیشن Android با Kotlin و Jetpack Compose (مرحله بعد)
-- backend/: Django REST API، مدل‌های مالی و منطق کسب‌وکار
-- admin-panel/: پنل مدیریت React برنامه‌ریزی‌شده؛ عملیات اولیه از Django Admin
-- cloudflare/worker/: درگاه Edge API
-- docs/: معماری، تصمیم‌ها و قرارداد API
+- `android/`: اپلیکیشن Kotlin + Jetpack Compose
+- `backend/`: Django REST API، مدل‌های مالی و منطق کسب‌وکار
+- `admin-panel/`: پنل مدیریت React برنامه‌ریزی‌شده؛ عملیات اولیه از Django Admin
+- `cloudflare/worker/`: درگاه Edge API
+- `docs/`: معماری، تصمیم‌ها و قرارداد API
 
 ## تصمیم‌های محصول v1
 
@@ -28,20 +30,18 @@
 
 ## مستندات
 
-- docs/architecture.md
-- docs/decisions.md
-- docs/api-contract.md
-- backend/README.md
-- cloudflare/worker/README.md
-
-## اجرای محلی Backend
-
-به backend/README.md مراجعه کنید. در محیط DEBUG، OTP فقط در log توسعه چاپ می‌شود. در Production سرویس پیامک تا زمان پیاده‌سازی adapter واقعی عمداً fail-closed است.
+- [معماری](docs/architecture.md)
+- [تصمیم‌های محصول](docs/decisions.md)
+- [قرارداد API](docs/api-contract.md)
+- [راهنمای Backend](backend/README.md)
+- [راهنمای Android](android/README.md)
+- [راهنمای Cloudflare Worker](cloudflare/worker/README.md)
 
 ## الزامات پیش از انتشار
 
 1. تأیید کتبی تپسل برای پاداش نقدی و روش معتبر server-side verification یا reconciliation.
 2. تکمیل و تست اتصال پیامک، احراز هویت و تأیید مالکیت شبا.
-3. بازبینی حقوقی مدل کسب‌وکار، به‌خصوص کاربران زیر ۱۸ سال.
-4. تست امنیت، تست مالی و پایلوت محدود.
-5. هرگز secret، کلید رمزنگاری یا داده بانکی خام را در Git commit نکنید.
+3. بازبینی حقوقی مدل کسب‌وکار، به‌خصوص کاربران زیر ۱۸ سال و سیاست تبلیغاتی SDK.
+4. Deploy کردن Backend، اجرای Migrationها و فعال‌سازی امضای HMAC در مسیر Worker.
+5. تست امنیت، تست مالی و پایلوت محدود.
+6. هرگز secret، کلید رمزنگاری یا داده بانکی خام را در Git commit نکنید.
