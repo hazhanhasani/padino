@@ -13,7 +13,7 @@ The Django Backend is the source of truth for users, ad verification, missions, 
 - GET / and GET /health provide Worker health.
 - /api/v1/* is proxied to an HTTPS Backend origin only after API_ORIGIN and EDGE_SHARED_SECRET are configured.
 - The Worker signs upstream requests with HMAC-SHA256.
-- Do not configure production origin/secret until Backend-side signature validation, timestamp checks and replay protection are implemented.
+- Backend-side HMAC verification, a five-minute timestamp window and database-backed replay protection are now implemented in backend/core/middleware.py. Configure the Worker only after the Backend is deployed, migrations have run, PADINO_REQUIRE_EDGE_SIGNATURE=true is set and the same EDGE_SHARED_SECRET is installed on both sides.
 - CORS is exact-origin allowlist only.
 - Client SDK callbacks are not treated as proof of payable reward.
 
