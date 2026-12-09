@@ -36,6 +36,7 @@
 - [راهنمای Backend](backend/README.md)
 - [راهنمای Android](android/README.md)
 - [راهنمای Cloudflare Worker](cloudflare/worker/README.md)
+- [چک‌لیست استقرار و انتشار](docs/deployment-checklist.md)
 
 ## الزامات پیش از انتشار
 
