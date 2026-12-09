@@ -238,6 +238,26 @@ class MissionClaimCreate(APIView):
         return Response({"id": str(claim.id), "status": claim.status, "created": created}, status=201 if created else 200)
 
 
+class AdZones(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        profile = profile_for(request.user)
+        if not profile.can_earn():
+            return Response([])
+        age = profile.age()
+        rows = AdZone.objects.filter(enabled=True, age_minimum__lte=age).order_by("title")
+        return Response([{
+            "id": str(zone.id),
+            "provider": zone.provider,
+            "external_zone_id": zone.external_zone_id,
+            "title": zone.title,
+            "reward_rial": zone.reward_rial,
+            "reward_toman": zone.reward_rial // 10,
+            "daily_limit_user": zone.daily_limit_user,
+        } for zone in rows if zone.reward_rial > 0])
+
+
 class CreateAdSession(APIView):
     permission_classes = [IsAuthenticated]
 
