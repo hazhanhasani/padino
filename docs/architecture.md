@@ -77,3 +77,14 @@
 - Callback کلاینت سند پرداخت نیست.
 - عملیات مالی idempotent و audit می‌شوند.
 - Production به SMS واقعی، کلیدهای رمزنگاری، HTTPS، MFA و بررسی حقوقی نیاز دارد.
+
+
+## Android application
+
+- Native client: Kotlin + Jetpack Compose.
+- UI state: ViewModel + StateFlow.
+- API: Retrofit + OkHttp; token injection is centralized.
+- Local credential: Android Keystore AES-GCM encrypted token store.
+- Tapsell Mediation SDK is isolated behind Backend-controlled ad-zone configuration.
+- UI callback telemetry cannot create wallet credit.
+- The client uses integer Rial for requests and Toman only for presentation.
