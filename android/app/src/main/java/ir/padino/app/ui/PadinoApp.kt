@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,18 @@ fun PadinoApp(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val activity = context as? Activity
+    val adAgeEligible = state.profile?.let { profile ->
+        profile.ageBand == "adult" || (profile.ageBand == "minor" && profile.guardianStatus == "verified")
+    } ?: false
     var showAdConsentDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(tapsellConfigured, state.isAuthenticated, adAgeEligible) {
+        if (tapsellConfigured && state.isAuthenticated && adAgeEligible && activity != null &&
+            TapsellConsentManager.hasChoice(activity)
+        ) {
+            TapsellConsentManager.initializeIfEligible(activity, ageEligible = true)
+        }
+    }
 
     if (state.isBootstrapping) {
         LoadingScreen()
@@ -122,12 +134,13 @@ fun PadinoApp(
         onClearMessage = viewModel::clearMessages
     )
 
-    if (tapsellConfigured && activity != null &&
+    if (tapsellConfigured && adAgeEligible && activity != null &&
         (!TapsellConsentManager.hasChoice(activity) || showAdConsentDialog)
     ) {
         AdConsentDialog(
             onChoice = { allowed ->
                 onAdConsentChoice(allowed)
+                TapsellConsentManager.initializeIfEligible(activity, ageEligible = adAgeEligible)
                 showAdConsentDialog = false
             }
         )
