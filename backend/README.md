@@ -24,7 +24,8 @@ Django REST API foundation for Padino. PostgreSQL is the production database; SQ
 4. Configure a real KYC and bank-account ownership verification provider or an approved manual process.
 5. Obtain Iranian legal review for minors, guardian consent, cash rewards and the payment model.
 6. Create a Django superuser and enforce MFA for admin access.
-7. Deploy behind HTTPS. Configure the Cloudflare Worker origin and shared HMAC secret only after backend signature verification is implemented.
+7. Deploy behind HTTPS. Configure EDGE_SHARED_SECRET and set PADINO_REQUIRE_EDGE_SIGNATURE=true only after the backend migration has run.
+8. Schedule python manage.py cleanup_edge_nonces periodically to remove expired replay-protection records.
 
 ## Local setup
 
