@@ -3,6 +3,7 @@ package ir.padino.app.ads
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import java.lang.ref.WeakReference
 import ir.tapsell.mediation.Tapsell
 
@@ -12,6 +13,8 @@ object TapsellConsentManager {
 
     @Volatile
     private var initialized = false
+    @Volatile
+    private var initializationRequested = false
     @Volatile
     private var activityRef: WeakReference<Activity>? = null
 
@@ -39,6 +42,24 @@ object TapsellConsentManager {
             .apply()
         activityRef = WeakReference(activity)
         if (initialized) applyChoice(activity, allowed)
+    }
+
+    fun initializeIfEligible(activity: Activity, ageEligible: Boolean) {
+        if (!ageEligible || !hasChoice(activity) || initialized || initializationRequested) return
+
+        synchronized(this) {
+            if (!ageEligible || !hasChoice(activity) || initialized || initializationRequested) return
+            initializationRequested = true
+            try {
+                Tapsell.setInitializationListener {
+                    onSdkInitialized()
+                }
+                Tapsell.initialize(activity.applicationContext)
+            } catch (error: Exception) {
+                initializationRequested = false
+                Log.e("PadinoAds", "Tapsell SDK initialization failed.", error)
+            }
+        }
     }
 
     private fun applyStoredChoice() {
