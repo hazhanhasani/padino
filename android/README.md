@@ -13,7 +13,8 @@ Native Android app built with Kotlin and Jetpack Compose. The app is Persian-fir
 - Bank account registration, verified-account selection and manual-review withdrawal requests.
 - Profile, date-of-birth submission, KYC submission and guardian-consent submission.
 - Persian number formatting, RTL layout, Vazirmatn font and responsive Compose components.
-- Privacy choice is collected before any rewarded-ad request and passed to Tapsell after SDK initialization.
+- Tapsell initialization is deferred until the signed-in profile is age-eligible (13+; verified guardian for minors) and an explicit privacy choice has been saved. Under-13 profiles never initialize the ad SDK.
+- Privacy choice is applied to Tapsell after SDK initialization.
 
 ## Build requirements
 
