@@ -23,7 +23,7 @@ fun normalizeIranPhone(raw: String): String? {
 }
 
 fun formatToman(amount: Long): String =
-    NumberFormat.getIntegerInstance(Locale("fa", "IR")).format(amount) + " تومان"
+    NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa-IR")).format(amount) + " تومان"
 
 fun adStatusLabel(status: String): String = when (status) {
     "created" -> "ایجاد شده"
