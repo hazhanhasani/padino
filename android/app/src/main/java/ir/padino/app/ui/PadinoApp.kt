@@ -549,11 +549,11 @@ private fun WalletTab(
             InfoCard("تکمیل پروفایل", "برای ثبت حساب بانکی و درخواست برداشت، ابتدا تاریخ تولد خود را در پروفایل ثبت کنید.")
             return
         }
-        if (state.profile?.ageBand == "under_13") {
+        if (state.profile.ageBand == "under_13") {
             InfoCard("محدودیت سنی", "حساب‌های زیر ۱۳ سال امکان ثبت حساب بانکی یا دریافت پاداش نقدی در پادینو را ندارند.")
             return
         }
-        if (state.profile?.ageBand == "minor" && state.profile?.guardianStatus != "verified") {
+        if (state.profile.ageBand == "minor" && state.profile.guardianStatus != "verified") {
             InfoCard("تأیید سرپرست لازم است", "ثبت حساب بانکی و برداشت برای کاربران زیر ۱۸ سال پس از تأیید سرپرست قانونی فعال می‌شود.")
             return
         }
@@ -722,7 +722,7 @@ private fun ProfileTab(
             }
         }
 
-        if (profile?.ageBand == "minor" && profile?.guardianStatus != "verified") {
+        if (profile?.ageBand == "minor" && profile.guardianStatus != "verified") {
             FormCard(title = "رضایت سرپرست قانونی") {
                 Text("برای فعال‌شدن درآمدزایی کاربران زیر ۱۸ سال، بررسی و تأیید سرپرست لازم است.", color = PadinoMuted, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(guardianName, { guardianName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام سرپرست") }, singleLine = true, shape = RoundedCornerShape(14.dp))
@@ -741,7 +741,7 @@ private fun ProfileTab(
             profile.ageBand != "under_13" &&
             (profile.ageBand != "minor" || profile.guardianStatus == "verified")
 
-        if (canSubmitKyc && (profile?.kycStatus == "unverified" || profile?.kycStatus == "rejected")) {
+        if (canSubmitKyc && (profile.kycStatus == "unverified" || profile.kycStatus == "rejected")) {
             FormCard(title = "احراز هویت") {
                 Text("اطلاعات هویتی فقط برای بررسی احراز هویت استفاده می‌شود و کد ملی در Backend رمزنگاری می‌شود.", color = PadinoMuted, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(legalName, { legalName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام و نام خانوادگی") }, singleLine = true, shape = RoundedCornerShape(14.dp))
