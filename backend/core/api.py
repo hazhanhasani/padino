@@ -188,15 +188,6 @@ class BankAccounts(APIView):
 
     def post(self, request):
         p = profile_for(request.user)
-        try:
-            iban = normalize_iban(request.data.get("iban"))
-            encrypted = encrypt_sensitive(iban)
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=400)
-        except RuntimeError:
-            return Response({"detail": "کلید رمزنگاری اطلاعات بانکی پیکربندی نشده است."}, status=503)
-        holder_type = request.data.get("holder_type", "user")
-        holder_name = str(request.data.get("holder_name", "")).strip()
         age = p.age()
         if age is None:
             return Response({"detail": "ابتدا تاریخ تولد را در پروفایل ثبت کنید."}, status=403)
@@ -204,6 +195,9 @@ class BankAccounts(APIView):
             return Response({"detail": "ثبت حساب بانکی برای کاربران زیر ۱۳ سال فعال نیست."}, status=403)
         if age < 18 and p.guardian_status != "verified":
             return Response({"detail": "ابتدا رضایت سرپرست قانونی باید تأیید شود."}, status=403)
+
+        holder_type = request.data.get("holder_type", "user")
+        holder_name = str(request.data.get("holder_name", "")).strip()
         if not holder_name or holder_type not in {"user", "guardian"}:
             return Response({"detail": "نام صاحب حساب و نوع مالکیت لازم است."}, status=400)
         if age < 18 and holder_type != "guardian":
@@ -214,6 +208,15 @@ class BankAccounts(APIView):
             return Response({"detail": "حساب بانکی باید متعلق به خود کاربر باشد."}, status=400)
         if age >= 18 and p.legal_name and holder_name.casefold() != p.legal_name.casefold():
             return Response({"detail": "نام صاحب حساب باید با نام احرازشده کاربر مطابقت داشته باشد."}, status=400)
+
+        try:
+            iban = normalize_iban(request.data.get("iban"))
+            encrypted = encrypt_sensitive(iban)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=400)
+        except RuntimeError:
+            return Response({"detail": "کلید رمزنگاری اطلاعات بانکی پیکربندی نشده است."}, status=503)
+
         digest = digest_sensitive(iban)
         account, created = BankAccount.objects.get_or_create(user=request.user, iban_digest=digest, defaults={
             "holder_type": holder_type, "holder_name": holder_name, "iban_encrypted": encrypted, "iban_last4": iban[-4:], "status": "pending",
