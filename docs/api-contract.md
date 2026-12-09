@@ -18,7 +18,7 @@ Base path: /api/v1/. Authenticated endpoints use Authorization: Token <token>. M
 - GET ads/zones — available, enabled and age-eligible rewarded ad zones
 - POST ads/sessions — zone_id
 - POST ads/sessions/{session_id}/event — client telemetry only
-- GET wallet
+- GET wallet — includes the server-configured minimum withdrawal amount
 - GET wallet/ledger
 - GET and POST withdrawals — POST requires Idempotency-Key header, bank_account_id and amount_rial
 
