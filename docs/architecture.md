@@ -20,7 +20,7 @@
 - نقطه ورودی عمومی API.
 - CORS، شناسه درخواست، محدودیت اندازه body و امضای HMAC به Backend.
 - Worker دفتر کل یا منطق اصلی پاداش را اجرا نمی‌کند.
-- تا زمان استقرار Backend و فعال‌شدن اعتبارسنجی HMAC در Backend، API_ORIGIN و EDGE_SHARED_SECRET نباید برای Production تنظیم شوند.
+- اعتبارسنجی HMAC، پنجره زمانی و replay protection در Backend پیاده‌سازی شده‌اند؛ اما API_ORIGIN و EDGE_SHARED_SECRET فقط پس از Deploy کردن Backend، اجرای Migrationها و فعال‌کردن PADINO_REQUIRE_EDGE_SIGNATURE=true تنظیم شوند.
 
 ### Backend
 - احراز هویت OTP و پروفایل.
