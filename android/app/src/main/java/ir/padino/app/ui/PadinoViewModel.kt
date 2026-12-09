@@ -13,6 +13,8 @@ import ir.tapsell.mediation.Tapsell
 import ir.tapsell.mediation.ad.AdStateListener
 import ir.tapsell.mediation.ad.request.RequestResultListener
 import ir.tapsell.mediation.ad.show.AdShowCompletionState
+import org.json.JSONObject
+import retrofit2.HttpException
 import java.util.UUID
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -230,8 +232,9 @@ class PadinoViewModel(application: Application) : AndroidViewModel(application) 
 
     fun requestWithdrawal(amountTomanRaw: String, bankAccountId: String) {
         val amountToman = toEnglishDigits(amountTomanRaw).filter(Char::isDigit).toLongOrNull()
-        if (amountToman == null || amountToman < 100_000L) {
-            setError("حداقل مبلغ برداشت فعلی ۱۰۰٬۰۰۰ تومان است.")
+        val minimumToman = _state.value.wallet?.minimumWithdrawalToman ?: 100_000L
+        if (amountToman == null || amountToman < minimumToman) {
+            setError("حداقل مبلغ برداشت فعلی " + formatToman(minimumToman) + " است.")
             return
         }
         val amountRial = try {
@@ -353,15 +356,23 @@ class PadinoViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun Throwable.toUserMessage(): String {
+        if (this is HttpException) {
+            val body = runCatching { response()?.errorBody()?.string() }.getOrNull()
+            val detail = runCatching { JSONObject(body.orEmpty()).optString("detail") }.getOrNull()
+            if (!detail.isNullOrBlank() && detail != "null") return detail
+            return when (code()) {
+                401 -> "نشست شما معتبر نیست؛ دوباره وارد شوید."
+                403 -> "این عملیات برای وضعیت فعلی حساب شما مجاز نیست."
+                429 -> "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید."
+                503 -> "این سرویس هنوز در محیط عملیاتی فعال نشده است."
+                else -> "خطای سرور (" + code() + "). دوباره تلاش کنید."
+            }
+        }
         val raw = message.orEmpty()
         return when {
             raw.contains("Unable to resolve host", ignoreCase = true) ||
                 raw.contains("Failed to connect", ignoreCase = true) ->
                 "ارتباط با سرور برقرار نشد. آدرس API و وضعیت سرور را بررسی کنید."
-            raw.contains("HTTP 503", ignoreCase = true) ->
-                "این سرویس هنوز در محیط عملیاتی فعال نشده است."
-            raw.contains("HTTP 401", ignoreCase = true) ->
-                "نشست شما معتبر نیست؛ دوباره وارد شوید."
             raw.isNotBlank() -> raw
             else -> "خطای نامشخص رخ داد. دوباره تلاش کنید."
         }
