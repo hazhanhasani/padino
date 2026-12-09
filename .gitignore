@@ -1,0 +1,36 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# JavaScript
+node_modules/
+dist/
+coverage/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Android / Gradle
+.gradle/
+.idea/
+local.properties
+**/build/
+*.iml
+
+# Cloudflare local state
+.wrangler/
+.dev.vars*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
