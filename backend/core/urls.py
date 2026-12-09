@@ -1,6 +1,6 @@
 from django.urls import path
 from .api import (
-    AdClientEvent, AdminAdSessionAction, AdminMissionClaimAction, AdminWithdrawalAction,
+    AdClientEvent, AdZones, AdminAdSessionAction, AdminMissionClaimAction, AdminWithdrawalAction,
     AdminWithdrawalQueue, BankAccounts, CreateAdSession, GuardianConsent, Health,
     LedgerHistory, Me, MissionClaimCreate, Missions, RequestOTP, SubmitKYC, VerifyOTP,
     Wallet, Withdrawals,
@@ -16,6 +16,7 @@ urlpatterns = [
     path("me/bank-accounts", BankAccounts.as_view()),
     path("missions", Missions.as_view()),
     path("missions/<uuid:mission_id>/claim", MissionClaimCreate.as_view()),
+    path("ads/zones", AdZones.as_view()),
     path("ads/sessions", CreateAdSession.as_view()),
     path("ads/sessions/<uuid:session_id>/event", AdClientEvent.as_view()),
     path("wallet", Wallet.as_view()),
