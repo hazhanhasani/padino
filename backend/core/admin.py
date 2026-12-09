@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import AdSession, AdZone, AuditLog, BankAccount, LedgerEntry, LedgerTransaction, Mission, MissionClaim, OTPChallenge, Profile, WalletBalance, Withdrawal
+from .models import AdSession, AdZone, AuditLog, BankAccount, EdgeRequestNonce, LedgerEntry, LedgerTransaction, Mission, MissionClaim, OTPChallenge, Profile, WalletBalance, Withdrawal
 
 
 @admin.register(Profile)
@@ -86,3 +86,11 @@ class AuditLogAdmin(admin.ModelAdmin):
     list_display = ("actor", "action", "target_type", "target_id", "created_at")
     list_filter = ("action", "target_type")
     readonly_fields = tuple(f.name for f in AuditLog._meta.fields)
+
+
+
+@admin.register(EdgeRequestNonce)
+class EdgeRequestNonceAdmin(admin.ModelAdmin):
+    list_display = ("request_id", "expires_at", "created_at")
+    search_fields = ("request_id",)
+    readonly_fields = ("request_id", "expires_at", "created_at")
