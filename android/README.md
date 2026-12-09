@@ -88,3 +88,8 @@ The SDK's `onRewarded` callback is sent to the Backend as client telemetry only.
 ## API
 
 See [../docs/api-contract.md](../docs/api-contract.md).
+
+## Official SDK references
+
+- [Tapsell Mediation Android integration guide](https://docs.tapsell.ir/mediation/android)
+- [Tapsell Mediation Android sample](https://github.com/tapsellorg/TapsellMediation-AndroidSample)
