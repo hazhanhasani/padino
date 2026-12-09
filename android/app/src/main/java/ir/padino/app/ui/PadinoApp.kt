@@ -78,6 +78,7 @@ fun PadinoApp(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val activity = context as? Activity
+    var showAdConsentDialog by rememberSaveable { mutableStateOf(false) }
 
     if (state.isBootstrapping) {
         LoadingScreen()
@@ -104,6 +105,8 @@ fun PadinoApp(
 
     MainShell(
         state = state,
+        tapsellConfigured = tapsellConfigured,
+        onManageAdConsent = { showAdConsentDialog = true },
         onTabSelected = viewModel::selectTab,
         onRefresh = viewModel::refresh,
         onWatchAd = { zone ->
@@ -119,8 +122,15 @@ fun PadinoApp(
         onClearMessage = viewModel::clearMessages
     )
 
-    if (tapsellConfigured && activity != null && !TapsellConsentManager.hasChoice(activity)) {
-        AdConsentDialog(onChoice = onAdConsentChoice)
+    if (tapsellConfigured && activity != null &&
+        (!TapsellConsentManager.hasChoice(activity) || showAdConsentDialog)
+    ) {
+        AdConsentDialog(
+            onChoice = { allowed ->
+                onAdConsentChoice(allowed)
+                showAdConsentDialog = false
+            }
+        )
     }
 }
 
@@ -261,6 +271,8 @@ private fun OtpScreen(
 @Composable
 private fun MainShell(
     state: PadinoUiState,
+    tapsellConfigured: Boolean,
+    onManageAdConsent: () -> Unit,
     onTabSelected: (PadinoTab) -> Unit,
     onRefresh: () -> Unit,
     onWatchAd: (AdZoneDto) -> Unit,
@@ -333,7 +345,7 @@ private fun MainShell(
                 PadinoTab.ADS -> AdsTab(state, onWatchAd)
                 PadinoTab.MISSIONS -> MissionsTab(state, onClaimMission)
                 PadinoTab.WALLET -> WalletTab(state, onAddBank, onWithdraw)
-                PadinoTab.PROFILE -> ProfileTab(state, onUpdateDate, onSubmitKyc, onSubmitGuardian, onLogout)
+                PadinoTab.PROFILE -> ProfileTab(state, tapsellConfigured, onManageAdConsent, onUpdateDate, onSubmitKyc, onSubmitGuardian, onLogout)
             }
         }
     }
@@ -533,6 +545,19 @@ private fun WalletTab(
         SectionHeader("کیف پول من", "مبالغ به تومان نمایش داده می‌شوند؛ محاسبات مالی در سرور با ریال انجام می‌شود.")
         WalletHeroCard(state.wallet)
 
+        if (state.profile?.dateOfBirth.isNullOrBlank()) {
+            InfoCard("تکمیل پروفایل", "برای ثبت حساب بانکی و درخواست برداشت، ابتدا تاریخ تولد خود را در پروفایل ثبت کنید.")
+            return
+        }
+        if (state.profile?.ageBand == "under_13") {
+            InfoCard("محدودیت سنی", "حساب‌های زیر ۱۳ سال امکان ثبت حساب بانکی یا دریافت پاداش نقدی در پادینو را ندارند.")
+            return
+        }
+        if (state.profile?.ageBand == "minor" && state.profile?.guardianStatus != "verified") {
+            InfoCard("تأیید سرپرست لازم است", "ثبت حساب بانکی و برداشت برای کاربران زیر ۱۸ سال پس از تأیید سرپرست قانونی فعال می‌شود.")
+            return
+        }
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
@@ -594,7 +619,7 @@ private fun WalletTab(
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("درخواست برداشت", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("حداقل برداشت: ۱۰۰٬۰۰۰ تومان. درخواست‌ها به‌صورت دستی بررسی می‌شوند.", color = PadinoMuted, style = MaterialTheme.typography.bodySmall)
+                Text("حداقل برداشت: " + formatToman(state.wallet?.minimumWithdrawalToman ?: 100_000L) + ". درخواست‌ها به‌صورت دستی بررسی می‌شوند.", color = PadinoMuted, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it },
@@ -643,6 +668,8 @@ private fun WalletTab(
 @Composable
 private fun ProfileTab(
     state: PadinoUiState,
+    tapsellConfigured: Boolean,
+    onManageAdConsent: () -> Unit,
     onUpdateDate: (String) -> Unit,
     onSubmitKyc: (String, String) -> Unit,
     onSubmitGuardian: (String, String, String) -> Unit,
@@ -705,7 +732,16 @@ private fun ProfileTab(
             }
         }
 
-        if (profile?.kycStatus == "unverified" || profile?.kycStatus == "rejected") {
+        if (profile?.ageBand == "under_13") {
+            InfoCard("محدودیت سنی", "ثبت‌نام امکان‌پذیر است، اما کسب پاداش نقدی برای کاربران زیر ۱۳ سال فعال نیست.")
+        }
+
+        val canSubmitKyc = profile != null &&
+            !profile.dateOfBirth.isNullOrBlank() &&
+            profile.ageBand != "under_13" &&
+            (profile.ageBand != "minor" || profile.guardianStatus == "verified")
+
+        if (canSubmitKyc && (profile?.kycStatus == "unverified" || profile?.kycStatus == "rejected")) {
             FormCard(title = "احراز هویت") {
                 Text("اطلاعات هویتی فقط برای بررسی احراز هویت استفاده می‌شود و کد ملی در Backend رمزنگاری می‌شود.", color = PadinoMuted, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(legalName, { legalName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام و نام خانوادگی") }, singleLine = true, shape = RoundedCornerShape(14.dp))
@@ -723,6 +759,12 @@ private fun ProfileTab(
             }
         } else {
             InfoCard("وضعیت احراز هویت", "درخواست احراز هویت شما: " + statusText(profile?.kycStatus))
+        }
+
+        if (tapsellConfigured) {
+            TextButton(onClick = onManageAdConsent) {
+                Text("تنظیم رضایت تبلیغات")
+            }
         }
 
         Button(
@@ -920,7 +962,7 @@ private fun AdConsentDialog(onChoice: (Boolean) -> Unit) {
         onDismissRequest = { onChoice(false) },
         title = { Text("تنظیمات حریم خصوصی تبلیغات", fontWeight = FontWeight.Bold) },
         text = {
-            Text("برای نمایش تبلیغات، کتابخانه تپسل ممکن است از شناسه تبلیغاتی دستگاه استفاده کند. می‌توانید با تبلیغات شخصی‌سازی‌شده موافقت کنید یا آن را رد کنید. انتخاب شما قابل تغییر در تنظیمات حریم خصوصی خواهد بود.")
+            Text("برای نمایش تبلیغات، کتابخانه تپسل ممکن است از شناسه تبلیغاتی دستگاه استفاده کند. می‌توانید با تبلیغات شخصی‌سازی‌شده موافقت کنید یا آن را رد کنید. این انتخاب بعداً از بخش پروفایل قابل تغییر است.")
         },
         confirmButton = {
             TextButton(onClick = { onChoice(true) }) { Text("موافقم") }
