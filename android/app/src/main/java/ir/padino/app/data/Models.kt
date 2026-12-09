@@ -111,7 +111,9 @@ data class WalletDto(
     @SerializedName("pending_toman") val pendingToman: Long,
     @SerializedName("available_toman") val availableToman: Long,
     @SerializedName("reserved_toman") val reservedToman: Long,
-    @SerializedName("paid_total_toman") val paidTotalToman: Long
+    @SerializedName("paid_total_toman") val paidTotalToman: Long,
+    @SerializedName("minimum_withdrawal_rial") val minimumWithdrawalRial: Long,
+    @SerializedName("minimum_withdrawal_toman") val minimumWithdrawalToman: Long
 )
 
 data class LedgerEntryDto(
