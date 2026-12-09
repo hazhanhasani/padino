@@ -141,6 +141,11 @@ class SubmitKYC(APIView):
         if not name or len(name) > 160 or not national_id.isdigit() or len(national_id) != 10:
             return Response({"detail": "نام و کد ملی معتبر لازم است."}, status=400)
         p = profile_for(request.user)
+        age = p.age()
+        if age is None or age < 13:
+            return Response({"detail": "برای احراز هویت مالی، ثبت تاریخ تولد معتبر و حداقل سن ۱۳ سال لازم است."}, status=403)
+        if age < 18 and p.guardian_status != "verified":
+            return Response({"detail": "ابتدا رضایت سرپرست قانونی باید تأیید شود."}, status=403)
         digest = digest_sensitive(national_id)
         if Profile.objects.exclude(pk=p.pk).filter(national_id_digest=digest).exists():
             return Response({"detail": "این شناسه هویتی قبلاً ثبت شده است."}, status=409)
@@ -193,14 +198,22 @@ class BankAccounts(APIView):
         holder_type = request.data.get("holder_type", "user")
         holder_name = str(request.data.get("holder_name", "")).strip()
         age = p.age()
+        if age is None:
+            return Response({"detail": "ابتدا تاریخ تولد را در پروفایل ثبت کنید."}, status=403)
+        if age < 13:
+            return Response({"detail": "ثبت حساب بانکی برای کاربران زیر ۱۳ سال فعال نیست."}, status=403)
+        if age < 18 and p.guardian_status != "verified":
+            return Response({"detail": "ابتدا رضایت سرپرست قانونی باید تأیید شود."}, status=403)
         if not holder_name or holder_type not in {"user", "guardian"}:
             return Response({"detail": "نام صاحب حساب و نوع مالکیت لازم است."}, status=400)
-        if age is not None and age < 18 and holder_type != "guardian":
+        if age < 18 and holder_type != "guardian":
             return Response({"detail": "برای افراد زیر ۱۸ سال حساب سرپرست لازم است."}, status=400)
-        if age is not None and age < 18 and p.guardian_name and holder_name.casefold() != p.guardian_name.casefold():
-            return Response({"detail": "نام صاحب حساب باید با نام سرپرست ثبت‌شده مطابقت داشته باشد."}, status=400)
-        if age is not None and age >= 18 and holder_type != "user":
+        if age < 18 and (not p.guardian_name or holder_name.casefold() != p.guardian_name.casefold()):
+            return Response({"detail": "نام صاحب حساب باید با نام سرپرست تأییدشده مطابقت داشته باشد."}, status=400)
+        if age >= 18 and holder_type != "user":
             return Response({"detail": "حساب بانکی باید متعلق به خود کاربر باشد."}, status=400)
+        if age >= 18 and p.legal_name and holder_name.casefold() != p.legal_name.casefold():
+            return Response({"detail": "نام صاحب حساب باید با نام احرازشده کاربر مطابقت داشته باشد."}, status=400)
         digest = digest_sensitive(iban)
         account, created = BankAccount.objects.get_or_create(user=request.user, iban_digest=digest, defaults={
             "holder_type": holder_type, "holder_name": holder_name, "iban_encrypted": encrypted, "iban_last4": iban[-4:], "status": "pending",
@@ -307,6 +320,8 @@ class Wallet(APIView):
             "currency": "IRR", "display_currency": "TOMAN",
             "pending_rial": w.pending_rial, "available_rial": w.available_rial, "reserved_rial": w.reserved_rial, "paid_total_rial": w.paid_total_rial,
             "pending_toman": w.pending_rial // 10, "available_toman": w.available_rial // 10, "reserved_toman": w.reserved_rial // 10, "paid_total_toman": w.paid_total_rial // 10,
+            "minimum_withdrawal_rial": settings.MIN_WITHDRAWAL_RIAL,
+            "minimum_withdrawal_toman": settings.MIN_WITHDRAWAL_RIAL // 10,
         })
 
 
