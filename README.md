@@ -1,52 +1,47 @@
 # پادینو | PADINO
 
-پادینو یک اپلیکیشن اندرویدی پاداش نقدی در ازای تکمیل تبلیغات مجاز است. بازار هدف نسخه اول ایران است.
+پادینو یک پلتفرم اندرویدی درآمدزایی از تبلیغات جایزه‌ای و مأموریت‌های روزانه است. بازار نسخه اول ایران و مدل برداشت، بررسی و تأیید دستی درخواست‌های بانکی است.
 
-> **وضعیت فعلی:** اسکلت مخزن و Edge Worker اولیه. اتصال تجاری Rewarded Ads، اعتبارسنجی سمت سرور، دفتر کل مالی، احراز هویت و پرداخت بانکی هنوز پیاده‌سازی نشده‌اند. تا پیش از تأیید کتبی شبکه تبلیغاتی و تأیید مستقل تکمیل تبلیغ، پاداش نقدی قابل برداشت فعال نمی‌شود.
+## وضعیت فعلی
+
+- Cloudflare Worker با نام padino-api مستقر شده است.
+- اسکلت Django REST Backend، مدل‌های مالی، دفتر کل، جریان OTP، مأموریت‌ها، جلسات تبلیغ و گردش برداشت در شاخه پیاده‌سازی ایجاد شده است.
+- این پیاده‌سازی هنوز به سرویس پیامک تولیدی، ارائه‌دهنده احراز هویت، شبکه تبلیغاتی تأییدشده و بانک متصل نشده است.
+- پاداش قابل برداشت از Callback سمت کلاینت ایجاد نمی‌شود. تأیید مستقل شبکه تبلیغاتی یا تطبیق مستند الزامی است.
 
 ## ساختار مخزن
 
-- `android/`: اپلیکیشن Android با Kotlin و Jetpack Compose
-- `backend/`: API و منطق اصلی کسب‌وکار با Django REST Framework
-- `admin-panel/`: پنل مدیریت با React و TypeScript
-- `cloudflare/worker/`: Edge API Gateway روی Cloudflare Workers
-- `docs/`: معماری، تصمیم‌ها و راهنمای عملیات
+- android/: اپلیکیشن Android با Kotlin و Jetpack Compose (مرحله بعد)
+- backend/: Django REST API، مدل‌های مالی و منطق کسب‌وکار
+- admin-panel/: پنل مدیریت React برنامه‌ریزی‌شده؛ عملیات اولیه از Django Admin
+- cloudflare/worker/: درگاه Edge API
+- docs/: معماری، تصمیم‌ها و قرارداد API
 
-## اصل‌های معماری
+## تصمیم‌های محصول v1
 
-1. Backend و پایگاه داده مرجع نهایی کاربران، تبلیغات و پول هستند.
-2. اپلیکیشن موبایل هرگز مجاز به تعیین یا تغییر موجودی نیست.
-3. هر پاداش باید شناسه یکتا و مسیر اعتبارسنجی سمت سرور داشته باشد.
-4. دفتر کل مالی append-only و مبتنی بر تراکنش دیتابیس خواهد بود.
-5. برداشت نقدی فقط پس از احراز هویت، تطبیق درآمد و کنترل ریسک مجاز است.
-6. هیچ کلید، توکن، رمز یا اطلاعات بانکی محرمانه‌ای نباید در Git ثبت شود.
-
-## سرویس Edge
-
-Worker اولیه با نام `padino-api` در مسیر `cloudflare/worker/src/index.js` قرار دارد. در وضعیت اولیه فقط endpoint سلامت را ارائه می‌کند. مسیرهای `/api/v1/*` تا زمان تنظیم API origin و secret مشترک، پاسخ 503 می‌دهند.
-
-جزئیات: [راهنمای Cloudflare Worker](cloudflare/worker/README.md)
+- ثبت‌نام برای همه سنین؛ کسب پاداش نقدی برای زیر ۱۳ سال غیرفعال است.
+- کاربران ۱۳ تا ۱۷ سال فقط پس از تأیید سرپرست قانونی امکان کسب پاداش دارند؛ برداشت با حساب بانکی سرپرست انجام می‌شود.
+- کاربران ۱۸ سال به بالا برای برداشت به احراز هویت و حساب بانکی تأییدشده متعلق به خود نیاز دارند.
+- روش کسب درآمد: تبلیغات Rewarded و مأموریت‌های دارای بودجه.
+- روش تسویه: بررسی دستی مالی؛ علامت‌گذاری Paid فقط پس از انتقال واقعی وجه مجاز است.
+- واحد ذخیره پول: ریال صحیح (integer)؛ تومان فقط برای نمایش.
 
 ## مستندات
 
-- [معماری کلان](docs/architecture.md)
-- [Backend](backend/README.md)
-- [Android](android/README.md)
-- [پنل مدیریت](admin-panel/README.md)
-- [Cloudflare Worker](cloudflare/worker/README.md)
+- docs/architecture.md
+- docs/decisions.md
+- docs/api-contract.md
+- backend/README.md
+- cloudflare/worker/README.md
 
-## مراحل بعدی
+## اجرای محلی Backend
 
-1. تأیید کتبی تپسل برای مدل پاداش نقدی و روش معتبر server-side verification
-2. نمونه آزمایشی Android برای Rewarded Video
-3. پیاده‌سازی Backend، احراز هویت و دفتر کل
-4. تطبیق درآمد واقعی ناشر با پاداش‌ها
-5. پرداخت آزمایشی و پایلوت محدود
+به backend/README.md مراجعه کنید. در محیط DEBUG، OTP فقط در log توسعه چاپ می‌شود. در Production سرویس پیامک تا زمان پیاده‌سازی adapter واقعی عمداً fail-closed است.
 
+## الزامات پیش از انتشار
 
-## Cloudflare deployment
-
-- Worker: `padino-api`
-- Public health endpoint: https://padino-api.hazhanhasani4268.workers.dev/health
-- Deployment status: deployed; health route available.
-- API proxy routes remain intentionally disabled until the Backend HTTPS origin and shared HMAC secret are configured.
+1. تأیید کتبی تپسل برای پاداش نقدی و روش معتبر server-side verification یا reconciliation.
+2. تکمیل و تست اتصال پیامک، احراز هویت و تأیید مالکیت شبا.
+3. بازبینی حقوقی مدل کسب‌وکار، به‌خصوص کاربران زیر ۱۸ سال.
+4. تست امنیت، تست مالی و پایلوت محدود.
+5. هرگز secret، کلید رمزنگاری یا داده بانکی خام را در Git commit نکنید.
