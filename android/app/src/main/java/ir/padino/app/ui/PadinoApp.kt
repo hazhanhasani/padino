@@ -181,7 +181,8 @@ private fun LoginScreen(
             BrandMark()
             Spacer(Modifier.height(18.dp))
             Text("پادینو", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = PadinoNavy)
-            Text("با تماشای تبلیغات و انجام مأموریت‌ها پاداش بگیر", color = PadinoMuted, textAlign = TextAlign.Center)
+            Text("تماشا کن، پاداش بگیر!", color = PadinoGreen, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text("تبلیغات جایزه‌ای و مأموریت‌های روزانه", color = PadinoMuted, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
