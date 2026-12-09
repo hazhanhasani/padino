@@ -15,6 +15,7 @@ Base path: /api/v1/. Authenticated endpoints use Authorization: Token <token>. M
 - GET and POST me/bank-accounts — IBAN encrypted; new accounts remain pending until verified
 - GET missions
 - POST missions/{mission_id}/claim
+- GET ads/zones — available, enabled and age-eligible rewarded ad zones
 - POST ads/sessions — zone_id
 - POST ads/sessions/{session_id}/event — client telemetry only
 - GET wallet
