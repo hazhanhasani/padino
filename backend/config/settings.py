@@ -16,6 +16,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.EdgeSignatureMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -75,6 +76,8 @@ OTP_TTL_SECONDS = int(os.getenv("OTP_TTL_SECONDS", "180"))
 OTP_MAX_ATTEMPTS = int(os.getenv("OTP_MAX_ATTEMPTS", "5"))
 MIN_WITHDRAWAL_RIAL = int(os.getenv("MIN_WITHDRAWAL_RIAL", "1000000"))
 SMS_BACKEND = os.getenv("SMS_BACKEND", "console" if DEBUG else "unconfigured")
+EDGE_SHARED_SECRET = os.getenv("EDGE_SHARED_SECRET", "")
+PADINO_REQUIRE_EDGE_SIGNATURE = os.getenv("PADINO_REQUIRE_EDGE_SIGNATURE", "false").lower() in {"1", "true", "yes"}
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
