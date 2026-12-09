@@ -282,11 +282,7 @@ class PadinoViewModel(application: Application) : AndroidViewModel(application) 
                             override fun onAdClicked() = Unit
 
                             override fun onAdClosed(completionState: AdShowCompletionState) {
-                                sendAdEvent(session.sessionId, "closed")
-                                _state.update {
-                                    it.copy(message = it.message ?: "تبلیغ بسته شد؛ وضعیت پاداش پس از بررسی مشخص می‌شود.")
-                                }
-                                refresh()
+                                sendAdEvent(session.sessionId, "closed", onSuccess = { refresh() })
                             }
 
                             override fun onAdFailed(message: String) {
@@ -297,13 +293,16 @@ class PadinoViewModel(application: Application) : AndroidViewModel(application) 
                             override fun onAdImpression() = Unit
 
                             override fun onRewarded() {
-                                sendAdEvent(session.sessionId, "rewarded")
-                                _state.update {
-                                    it.copy(
-                                        message = "تکمیل اولیه ثبت شد؛ پاداش پس از تأیید شبکه تبلیغاتی و تطبیق مالی قابل برداشت می‌شود.",
-                                        error = null
-                                    )
-                                }
+                                sendAdEvent(
+                                    session.sessionId,
+                                    "rewarded",
+                                    onSuccess = { response ->
+                                        _state.update { it.copy(message = response.detail, error = null) }
+                                    },
+                                    onFailure = {
+                                        setError("تکمیل تبلیغ دریافت شد، اما ثبت رویداد در سرور ناموفق بود. لطفاً وضعیت را دوباره بررسی کنید.")
+                                    }
+                                )
                             }
                         })
                     }
@@ -325,10 +324,20 @@ class PadinoViewModel(application: Application) : AndroidViewModel(application) 
         _state.update { it.copy(error = null, message = null) }
     }
 
-    private fun sendAdEvent(sessionId: String, event: String) {
+    private fun sendAdEvent(
+        sessionId: String,
+        event: String,
+        onSuccess: ((AdEventResponse) -> Unit)? = null,
+        onFailure: ((Throwable) -> Unit)? = null
+    ) {
         viewModelScope.launch {
-            runCatching { api.sendAdEvent(sessionId, AdEventRequest(event)) }
-                .onFailure { Log.w("PadinoAds", "Unable to submit ad telemetry event: $event", it) }
+            try {
+                val response = api.sendAdEvent(sessionId, AdEventRequest(event))
+                onSuccess?.invoke(response)
+            } catch (error: Exception) {
+                Log.w("PadinoAds", "Unable to submit ad telemetry event: $event", error)
+                onFailure?.invoke(error)
+            }
         }
     }
 
