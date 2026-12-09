@@ -32,7 +32,7 @@ object ApiFactory {
             .addInterceptor(logging)
             .build()
 
-        val gson = GsonBuilder().setLenient().create()
+        val gson = GsonBuilder().create()
         return Retrofit.Builder()
             .baseUrl(BuildConfig.API_BASE_URL)
             .client(client)
