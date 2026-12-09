@@ -118,6 +118,7 @@ fun PadinoApp(
     MainShell(
         state = state,
         tapsellConfigured = tapsellConfigured,
+        adAgeEligible = adAgeEligible,
         onManageAdConsent = { showAdConsentDialog = true },
         onTabSelected = viewModel::selectTab,
         onRefresh = viewModel::refresh,
@@ -286,6 +287,7 @@ private fun OtpScreen(
 private fun MainShell(
     state: PadinoUiState,
     tapsellConfigured: Boolean,
+    adAgeEligible: Boolean,
     onManageAdConsent: () -> Unit,
     onTabSelected: (PadinoTab) -> Unit,
     onRefresh: () -> Unit,
@@ -359,7 +361,7 @@ private fun MainShell(
                 PadinoTab.ADS -> AdsTab(state, onWatchAd)
                 PadinoTab.MISSIONS -> MissionsTab(state, onClaimMission)
                 PadinoTab.WALLET -> WalletTab(state, onAddBank, onWithdraw)
-                PadinoTab.PROFILE -> ProfileTab(state, tapsellConfigured, onManageAdConsent, onUpdateDate, onSubmitKyc, onSubmitGuardian, onLogout)
+                PadinoTab.PROFILE -> ProfileTab(state, tapsellConfigured, adAgeEligible, onManageAdConsent, onUpdateDate, onSubmitKyc, onSubmitGuardian, onLogout)
             }
         }
     }
@@ -683,6 +685,7 @@ private fun WalletTab(
 private fun ProfileTab(
     state: PadinoUiState,
     tapsellConfigured: Boolean,
+    adAgeEligible: Boolean,
     onManageAdConsent: () -> Unit,
     onUpdateDate: (String) -> Unit,
     onSubmitKyc: (String, String) -> Unit,
@@ -775,7 +778,7 @@ private fun ProfileTab(
             InfoCard("وضعیت احراز هویت", "درخواست احراز هویت شما: " + statusText(profile?.kycStatus))
         }
 
-        if (tapsellConfigured) {
+        if (tapsellConfigured && adAgeEligible) {
             TextButton(onClick = onManageAdConsent) {
                 Text("تنظیم رضایت تبلیغات")
             }
