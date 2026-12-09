@@ -6,7 +6,7 @@
 
 - Backend مبتنی بر Django REST Framework در شاخه اصلی قرار دارد.
 - Cloudflare Worker با نام `padino-api` مستقر است؛ اتصال Proxy به Backend تا زمان Deploy شدن Backend Production عمداً غیرفعال است.
-- اپلیکیشن Android بومی با Kotlin و Jetpack Compose در شاخه `feature/android-app-v1` در حال پیاده‌سازی است.
+- نسخه اولیه اپلیکیشن Android بومی با Kotlin و Jetpack Compose در شاخه `main` ادغام شده است؛ CI ساخت APK آزمایشی را تأیید کرده است.
 - اپ Android شامل ورود OTP، صفحه اصلی، تبلیغات، مأموریت‌ها، کیف پول، برداشت، پروفایل و اتصال API است.
 - SDK رسمی Tapsell Mediation در پروژه Android اضافه شده؛ فعال‌سازی واقعی آن به App ID و Zone ID معتبر حساب ناشر نیاز دارد.
 - سرویس پیامک تولیدی، KYC واقعی، تأیید مالکیت شبا و پرداخت بانکی هنوز به ارائه‌دهندگان عملیاتی متصل نشده‌اند.
