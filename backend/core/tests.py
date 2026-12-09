@@ -132,3 +132,21 @@ class AdZoneListTests(TestCase):
         response = self.client.get("/api/v1/ads/zones")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data, [])
+
+
+
+class WalletMinimumTests(TestCase):
+    def setUp(self):
+        from datetime import date
+        self.user = User.objects.create_user(username="09120000004", password=None)
+        Profile.objects.create(user=self.user, phone=self.user.username, date_of_birth=date(1990, 1, 1))
+        WalletBalance.objects.create(user=self.user)
+        self.client = APIClient()
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+    def test_wallet_exposes_server_configured_minimum_withdrawal(self):
+        response = self.client.get("/api/v1/wallet")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["minimum_withdrawal_rial"], 1_000_000)
+        self.assertEqual(response.data["minimum_withdrawal_toman"], 100_000)
