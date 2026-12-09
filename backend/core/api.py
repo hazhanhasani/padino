@@ -125,6 +125,8 @@ class Me(APIView):
         dob = parse_date(str(request.data.get("date_of_birth", "")))
         if not dob or dob > timezone.localdate():
             return Response({"detail": "تاریخ تولد معتبر وارد کنید."}, status=400)
+        if p.kyc_status != "unverified" or p.national_id_digest:
+            return Response({"detail": "پس از ارسال احراز هویت، تغییر تاریخ تولد فقط از طریق پشتیبانی ممکن است."}, status=409)
         p.date_of_birth = dob
         p.save(update_fields=["date_of_birth", "updated_at"])
         return self.get(request)
@@ -195,6 +197,8 @@ class BankAccounts(APIView):
             return Response({"detail": "نام صاحب حساب و نوع مالکیت لازم است."}, status=400)
         if age is not None and age < 18 and holder_type != "guardian":
             return Response({"detail": "برای افراد زیر ۱۸ سال حساب سرپرست لازم است."}, status=400)
+        if age is not None and age < 18 and p.guardian_name and holder_name.casefold() != p.guardian_name.casefold():
+            return Response({"detail": "نام صاحب حساب باید با نام سرپرست ثبت‌شده مطابقت داشته باشد."}, status=400)
         if age is not None and age >= 18 and holder_type != "user":
             return Response({"detail": "حساب بانکی باید متعلق به خود کاربر باشد."}, status=400)
         digest = digest_sensitive(iban)
@@ -349,6 +353,10 @@ class AdminWithdrawalAction(APIView):
         with transaction.atomic():
             item = get_object_or_404(Withdrawal.objects.select_for_update().select_related("user"), pk=withdrawal_id)
             if action == "approve" and item.status == "pending_review":
+                try:
+                    assert_can_withdraw(item.user.padino_profile, item.bank_account)
+                except ValueError as exc:
+                    return Response({"detail": str(exc)}, status=403)
                 item.status = "approved"
             elif action == "reject" and item.status in {"pending_review", "approved"}:
                 release_withdrawal(item.user, item.amount_rial, item.id, actor=request.user)
@@ -356,6 +364,10 @@ class AdminWithdrawalAction(APIView):
             elif action == "mark_paid" and item.status == "approved" and request.data.get("payout_reference"):
                 if not request.user.is_superuser:
                     return Response({"detail": "ثبت پرداخت نهایی فقط برای مدیر ارشد مجاز است."}, status=403)
+                try:
+                    assert_can_withdraw(item.user.padino_profile, item.bank_account)
+                except ValueError as exc:
+                    return Response({"detail": str(exc)}, status=403)
                 withdrawal_paid(item.user, item.amount_rial, item.id, actor=request.user)
                 item.status = "paid"
                 item.paid_at = timezone.now()
@@ -410,6 +422,10 @@ class AdminMissionClaimAction(APIView):
             if action == "approve" and claim.status == "pending":
                 if mission.budget_rial < mission.reserved_rial + mission.spent_rial + mission.reward_rial:
                     return Response({"detail": "بودجه مأموریت کافی نیست."}, status=409)
+                try:
+                    assert_can_earn(claim.user.padino_profile, mission.minimum_age)
+                except ValueError as exc:
+                    return Response({"detail": str(exc)}, status=403)
                 tx = reward_pending(claim.user, mission.reward_rial, "mission_claim", claim.id, f"mission-claim:{claim.id}:pending", kind="mission_reward_pending", actor=request.user)
                 mission.reserved_rial += mission.reward_rial
                 mission.save(update_fields=["reserved_rial"])
