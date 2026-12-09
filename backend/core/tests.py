@@ -53,3 +53,49 @@ class AdRewardTests(TestCase):
         response = self.client.post(f"/api/v1/ads/sessions/{session_id}/event", {"event": "rewarded"}, format="json")
         self.assertEqual(response.data["reward_status"], "not_credited")
         self.assertEqual(WalletBalance.objects.get(user=self.user).pending_rial, 0)
+
+
+
+class EdgeSignatureTests(TestCase):
+    def signed_headers(self, path, method="GET", body=b"", request_id=None):
+        import base64
+        import hashlib
+        import hmac
+        import time
+        import uuid
+
+        secret = "test-edge-secret-value-that-is-at-least-32-bytes"
+        timestamp = str(int(time.time()))
+        request_id = request_id or str(uuid.uuid4())
+        body_hash = hashlib.sha256(body).hexdigest()
+        canonical = "\n".join([method, path, timestamp, request_id, body_hash])
+        signature = base64.urlsafe_b64encode(
+            hmac.new(secret.encode(), canonical.encode(), hashlib.sha256).digest()
+        ).decode().rstrip("=")
+        return secret, {
+            "HTTP_X_PADINO_EDGE_TIMESTAMP": timestamp,
+            "HTTP_X_PADINO_EDGE_REQUEST_ID": request_id,
+            "HTTP_X_PADINO_EDGE_BODY_SHA256": body_hash,
+            "HTTP_X_PADINO_EDGE_SIGNATURE": signature,
+        }
+
+    def test_signed_edge_request_and_replay_protection(self):
+        from django.test import Client, override_settings
+
+        secret, headers = self.signed_headers("/api/v1/health")
+        with override_settings(PADINO_REQUIRE_EDGE_SIGNATURE=True, EDGE_SHARED_SECRET=secret):
+            client = Client()
+            response = client.get("/api/v1/health", **headers)
+            self.assertEqual(response.status_code, 200)
+            replay = client.get("/api/v1/health", **headers)
+            self.assertEqual(replay.status_code, 409)
+
+    def test_unsigned_edge_request_is_rejected(self):
+        from django.test import Client, override_settings
+
+        with override_settings(
+            PADINO_REQUIRE_EDGE_SIGNATURE=True,
+            EDGE_SHARED_SECRET="test-edge-secret-value-that-is-at-least-32-bytes",
+        ):
+            response = Client().get("/api/v1/health")
+            self.assertEqual(response.status_code, 401)
