@@ -99,3 +99,54 @@ class EdgeSignatureTests(TestCase):
         ):
             response = Client().get("/api/v1/health")
             self.assertEqual(response.status_code, 401)
+
+
+
+class AdZoneListTests(TestCase):
+    def setUp(self):
+        from datetime import date
+        self.user = User.objects.create_user(username="09120000003", password=None)
+        Profile.objects.create(user=self.user, phone=self.user.username, date_of_birth=date(1990, 1, 1))
+        self.client = APIClient()
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.enabled_zone = AdZone.objects.create(
+            external_zone_id="tapsell-live-zone", title="تبلیغ جایزه‌ای",
+            reward_rial=2500, enabled=True,
+        )
+        AdZone.objects.create(external_zone_id="disabled-zone", reward_rial=2500, enabled=False)
+        AdZone.objects.create(external_zone_id="zero-reward-zone", reward_rial=0, enabled=True)
+
+    def test_only_enabled_payable_zones_are_listed(self):
+        response = self.client.get("/api/v1/ads/zones")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["id"], str(self.enabled_zone.id))
+        self.assertEqual(response.data[0]["reward_toman"], 250)
+
+    def test_under_thirteen_user_sees_no_ad_zones(self):
+        from datetime import date, timedelta
+        profile = self.user.padino_profile
+        profile.date_of_birth = date.today() - timedelta(days=12 * 365)
+        profile.save(update_fields=["date_of_birth"])
+        response = self.client.get("/api/v1/ads/zones")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, [])
+
+
+
+class WalletMinimumTests(TestCase):
+    def setUp(self):
+        from datetime import date
+        self.user = User.objects.create_user(username="09120000004", password=None)
+        Profile.objects.create(user=self.user, phone=self.user.username, date_of_birth=date(1990, 1, 1))
+        WalletBalance.objects.create(user=self.user)
+        self.client = APIClient()
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+    def test_wallet_exposes_server_configured_minimum_withdrawal(self):
+        response = self.client.get("/api/v1/wallet")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["minimum_withdrawal_rial"], 1_000_000)
+        self.assertEqual(response.data["minimum_withdrawal_toman"], 100_000)
