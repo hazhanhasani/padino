@@ -1,6 +1,6 @@
 # Padino Android
 
-Native Android app built with Kotlin and Jetpack Compose. The app is Persian-first, RTL, and uses the Vazirmatn font.
+Native Android app built with Kotlin and Jetpack Compose. The app is Persian-first, RTL, uses the Vazirmatn font and the PADINO tagline: «تماشا کن، پاداش بگیر!»
 
 ## Current implementation
 
